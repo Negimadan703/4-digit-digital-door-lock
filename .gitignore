@@ -1,0 +1,37 @@
+# Byte-compiled / build artefacts
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Report build intermediates
+build/*.aux
+build/*.log
+build/*.out
+
+# Office lock / temporary files
+~$*
+*.tmp
+*.temp
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Local PDF renders of single pages
+page_*.png
+preview_*.png
+
+# KiCad local backups (the project itself is committed when available)
+*-backups/
+*.kicad_prl
+fp-info-cache
+_autosave-*

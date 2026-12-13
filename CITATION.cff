@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "4-Digit Digital Door Lock: Design and Implementation with 74LS TTL Logic"
+abstract: >-
+  Design documentation for a four-digit electronic door lock implemented entirely
+  with 74LS TTL small- and medium-scale integration. The lock encodes key presses
+  with a 74147, stores four digits in 74LS173 registers, compares them with a
+  DIP-switch password using 74LS688 comparators, and drives a fail-secure relay
+  through a ULN2003A. Timing and debounce are implemented with a 74LS20, a 74LS14
+  Schmitt trigger and a 555 monostable.
+authors:
+  - family-names: Singh
+    given-names: Madan
+    affiliation: "Graphic Era Deemed to be University, Dehradun"
+version: "2.0.0"
+date-released: "2026-12-13"
+license: MIT
+type: report
+keywords:
+  - digital lock
+  - 74LS TTL
+  - priority encoder
+  - comparator
+  - access control
+  - digital electronics

@@ -1,0 +1,13 @@
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.xlsx binary
+*.zip binary
+
+*.svg text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.csv text eol=lf
+*.cff text eol=lf
