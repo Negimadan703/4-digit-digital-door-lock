@@ -128,7 +128,7 @@ def parse(md, in_toc=True):
             m = re.match(r"!\[(.*?)\]\((.*?)\)", line)
             if m:
                 cap, src = m.group(1), m.group(2)
-                path = os.path.join(ROOT, src)
+                path = os.path.normpath(os.path.join(ROOT, "docs", "report", src))
                 if os.path.exists(path):
                     iw, ih = PILImage.open(path).size
                     avail = 480
@@ -355,12 +355,23 @@ def on_cover(canvas, doc):
 
 
 def toc_lines(content_md):
-    out = []
+    raw = []
     for line in content_md.splitlines():
         if line.startswith("## "):
-            out.append(TOCLine(1, line[3:].strip()))
+            raw.append((1, line[3:].strip()))
         elif line.startswith("# "):
-            out.append(TOCLine(0, line[2:].strip()))
+            raw.append((0, line[2:].strip()))
+    out = []
+    i = 0
+    while i < len(raw):
+        level, title = raw[i]
+        # Keep a section heading on the same page as its first subheading.
+        if level == 0 and i + 1 < len(raw) and raw[i + 1][0] == 1:
+            out.append(KeepTogether([TOCLine(0, title), TOCLine(1, raw[i + 1][1])]))
+            i += 2
+        else:
+            out.append(TOCLine(level, title))
+            i += 1
     return out
 
 
@@ -409,8 +420,8 @@ Graphic Era Deemed to be University, Dehradun.
 **Supervisor:** Prof. (Dr.) Vikas Rathi
 **Session:** 2025–26
 
-> This Markdown file is the source text of `PROJECT_REPORT.pdf`. Figures are in `images/`;
-> the editable diagram sources are in `docs/diagrams/`.
+> This Markdown file is the source text of `PROJECT_REPORT.pdf`. Figure previews are in
+> `images/`; the editable SVG sources are in `docs/diagrams/`.
 
 ---
 
@@ -422,6 +433,7 @@ Graphic Era Deemed to be University, Dehradun.
         elif line.startswith("## "):
             toc.append(f"  - {line[3:].strip()}")
     out = cover + front_md.strip() + "\n\n" + "\n".join(toc) + "\n\n---\n\n" + content_md.strip() + "\n"
+    out = out.replace("../../images/", "images/")
     out = clean(out)
     path = os.path.join(ROOT, "PROJECT_REPORT.md")
     open(path, "w", encoding="utf-8").write(out)

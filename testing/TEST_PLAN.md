@@ -60,11 +60,12 @@ ripple with the scope (AC coupling, 20 MHz bandwidth limit).
 
 ### T03 — Idle display
 
-With no key pressed, the 74147 outputs 1111, the inverter outputs 0000, and the 7447 blanks
-the display.
+With no key pressed, the 74147 outputs 1111 and the inverter outputs 0000. KEY_ACT is low, so
+the 7447 ~BI input (pin 4) is low and the display is blanked. A `0` would otherwise be shown.
 
 - Pass: no segment lit.
-- If a digit is shown, a pull-up is missing or an encoder input is floating.
+- If a digit is shown, check that ~BI (pin 4) is driven by KEY_ACT and that the keypad
+  pull-ups are fitted.
 
 ### T04 — Key-to-digit mapping
 
@@ -118,9 +119,12 @@ Enter the correct first three digits and a wrong fourth.
 
 ### T11 — Wrong first digit
 
-Enter a wrong first digit followed by the correct last three.
+Enter a wrong first digit followed by the correct last three. Pair 1 is unequal and pair 2 is
+equal, which is the partial-match case that a direct NAND of the two ~EQ outputs would get
+wrong.
 
-- Pass: relay does not operate; alarm on after the fourth digit.
+- Pass: relay does not operate; alarm on after the fourth digit; MATCH stays low and ~MATCH
+  stays high.
 
 ### T12 — Fifth press
 

@@ -69,7 +69,7 @@ Extending the idea to four digits requires a memory element per digit and a way 
 
 The 74147 is a 10-line-to-4-line priority encoder. It accepts nine active-low inputs (1–9) and produces the 9’s complement of the highest-priority input in BCD, also active-low. Because the outputs are active-low, an active-high decoder such as the 7447 cannot be connected directly; a 74LS04 inverter array is required. This polarity detail is the most common wiring error in student implementations of the 74147–7447 pair and is treated explicitly in Section 8.4.
 
-The 7447 is a BCD-to-seven-segment decoder/driver with active-low, open-collector outputs, intended for common-anode displays. Its lamp-test (~LT), blanking (~BI) and ripple-blanking (~RBI) inputs must be tied high for normal display. The 7448 is the common-cathode counterpart; the two devices are not interchangeable.
+The 7447 is a BCD-to-seven-segment decoder/driver with active-low, open-collector outputs, intended for common-anode displays. Its lamp-test (~LT) and ripple-blanking (~RBI) inputs must be tied high for normal display, and its blanking input (~BI) must be high to enable the display; in this design ~BI is driven by KEY_ACT so that the panel is blank at idle. The 7448 is the common-cathode counterpart; the two devices are not interchangeable.
 
 ## 4.3 Registers, counters and comparators
 
@@ -81,7 +81,7 @@ The 74LS688 is an 8-bit identity comparator with active-low “P = R” output a
 
 ## 4.4 Timing and debounce
 
-Mechanical switches bounce for 1–10 ms. A counter or register clocked directly from a key will register several transitions per press. The standard remedies are an RC low-pass filter followed by a Schmitt trigger, or a monostable that produces one fixed-width pulse per press. This design uses both: an RC network with a 74LS14 Schmitt inverter cleans the edge, and a 555 monostable produces a single 110 ms pulse. The rising edge of that pulse loads the selected register; its falling edge advances the digit counter. Using opposite edges of one gated clock guarantees that the load happens before the counter moves to the next register.
+Mechanical switches bounce for 1–10 ms. A counter or register clocked directly from a key will register several transitions per press. The standard remedies are an RC low-pass filter followed by a Schmitt trigger, or a monostable that produces one fixed-width pulse per press. This design uses both: a pair of 74LS14 Schmitt inverters cleans the edge, and a 555 monostable produces a single 110 ms pulse. The rising edge of that pulse loads the selected register; its falling edge advances the digit counter. Using opposite edges of one gated clock guarantees that the load happens before the counter moves to the next register.
 
 ## 4.5 Logic family and interfacing
 
@@ -131,7 +131,7 @@ The detailed test cases are listed in Section 11 and repeated in `testing/TEST_P
 
 The lock is organised into five subsystems with a single shared 4-bit BCD bus and a single shared clock. Figure 6.1 shows the data path (vertical, centre column) and the control path (left column).
 
-![Figure 6.1 — v2 system architecture. The data path runs from the keypad to the relay; the control path generates the load pulse and the register-select signals.](images/fig_architecture.png)
+![Figure 6.1 — v2 system architecture. The data path runs from the keypad to the relay; the control path generates the load pulse and the register-select signals.](../../images/fig_architecture.png)
 
 ## 6.1 Subsystem responsibilities
 
@@ -150,14 +150,16 @@ The lock is organised into five subsystems with a single shared 4-bit BCD bus an
 | KEY1–KEY9 | 9 | Keypad | 74147 E1–E9 | Active-low key lines |
 | ~S0–~S3 | 4 | 74147 | 74LS04, 74LS20 | Active-low encoded digit |
 | D0–D3 | 4 | 74LS04 | 7447, 74LS173 | Active-high BCD bus |
-| KEY_ACT | 1 | 74LS20 | 74LS14 | High while any key is pressed |
+| KEY_ACT | 1 | 74LS20 | 74LS14, 7447 ~BI | High while any key is pressed; enables the display |
 | KEY_DB | 1 | 74LS14 | 74LS04 (inverter) | Debounced key-active |
 | ONE_SHOT | 1 | 555 | 74LS08 | 110 ms high pulse per press |
 | CLK_REG | 1 | 74LS08 | 74LS393 CP, 74LS173 CP | Rising edge loads, falling edge counts |
 | CNT_Q0, CNT_Q1 | 2 | 74LS393 | 74LS139 | Digit position 0–3 |
-| DONE | 1 | 74LS393 Q2 | 74LS08, 74LS00 | High after the fourth digit |
+| DONE | 1 | 74LS393 Q2 | 74LS08, 74LS04 | High after the fourth digit |
 | ~SEL0–~SEL3 | 4 | 74LS139 | 74LS173 E1/E2 | Select the register to load |
 | ~EQ12, ~EQ34 | 2 | 74LS688 | 74LS00 | Active-low equality of digit pairs |
+| EQ12, EQ34 | 2 | 74LS00 | 74LS00 | Active-high equality of digit pairs |
+| ~MATCH | 1 | 74LS00 | 74LS08 | Active-low match |
 | MATCH | 1 | 74LS00 | 74LS08 | High when all 16 bits match |
 | MATCH_OK | 1 | 74LS08 | ULN2003A IN1, IN2 | Unlock command |
 | WRONG | 1 | 74LS08 | ULN2003A IN3, IN4 | Wrong-code alarm |
@@ -166,4 +168,4 @@ The lock is organised into five subsystems with a single shared 4-bit BCD bus an
 
 Figure 6.2 summarises the operation. After reset, the counter is at zero and register 1 is selected. Each key press is encoded and displayed; the rising edge of the 110 ms pulse then loads the selected register, and the falling edge advances the counter. When the fourth digit has been loaded, the counter’s Q2 output goes high, the gated clock is held low so that further presses cannot overwrite the code, and the comparators are enabled. The relay is energised only if all 16 bits match; otherwise the buzzer and red LED are activated until reset.
 
-![Figure 6.2 — Operation flowchart. A wrong code produces the alarm state until the reset button is pressed.](images/fig_flowchart.png)
+![Figure 6.2 — Operation flowchart. A wrong code produces the alarm state until the reset button is pressed.](../../images/fig_flowchart.png)

@@ -79,6 +79,8 @@ Full block diagrams, timing diagram and pin-level tables are in
 | [`docs/report/`](docs/report/) | Markdown sections used to build the report |
 | [`images/`](images/) | PNG figures used by the report |
 | [`build/`](build/) | Python generators for figures, report and BOM |
+| [`CITATION.cff`](CITATION.cff) | Citation metadata for the project |
+| [`LICENSE`](LICENSE) | MIT license text |
 
 ## Documentation build
 
@@ -116,7 +118,7 @@ item is marked **To Be Provided** in the report, the BOM and the test plan.
 1. No `0` digit — 6561 codes instead of 10 000.
 2. Fixed four-digit length.
 3. Password is set on internal DIP switches, not from the keypad.
-4. The display shows the digit being entered (no masking).
+4. The display shows the digit being entered while the key is held (no masking).
 5. No attempt limiter and no audit log.
 6. TTL supply current (~0.3 A) rules out battery operation.
 7. Electrical figures are calculated from datasheets; measurement is pending.

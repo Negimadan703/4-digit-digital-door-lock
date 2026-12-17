@@ -48,7 +48,7 @@ block at a time.
 
 Compare the delivered parts with
 [`hardware/bom/BILL_OF_MATERIALS.xlsx`](hardware/bom/BILL_OF_MATERIALS.xlsx). The BOM lists
-50 line items and 130 components. In particular, confirm:
+52 line items and 133 components. In particular, confirm:
 
 - the display is **common anode** (5161AS or equivalent);
 - the relay coil is **5 V**, not 12 V;
@@ -131,7 +131,8 @@ pin 5.
 |---|---|
 | KEY_ACT (U4 pin 6), idle | 0 V |
 | KEY_ACT, any key held | 3.5–4.5 V |
-| KEY_DB (U5 pin 2), idle / pressed | 0 V / 4.5 V |
+| KEY_DB (U5 pin 4), idle / pressed | 0 V / 4.5 V |
+| ~KEY_DB (U2 pin 10), idle / pressed | 4.5 V / 0 V |
 | 555 output (pin 3) on one press | one 5 V pulse, ≈110 ms |
 | 555 output while the key is held for 2 s | one pulse only, then low |
 | 555 output on release | no second pulse |
@@ -200,6 +201,7 @@ disconnected for the first test.
 |---|---|
 | Correct code, DONE high | MATCH_OK = 4.5 V, WRONG = 0 V |
 | Wrong code, DONE high | MATCH_OK = 0 V, WRONG = 4.5 V |
+| One pair equal, one pair wrong | MATCH = 0 V, MATCH_OK = 0 V (must not unlock) |
 | During entry (DONE low) | MATCH_OK = 0 V, WRONG = 0 V |
 | Fifth press after a wrong code | WRONG stays high until reset |
 
@@ -241,7 +243,7 @@ If any step fails, use the troubleshooting table rather than changing several th
 |---|---|---|
 | No 5 V | Blown fuse, reversed adapter, 7805 dead | Input at jack, diode orientation, regulator |
 | 5 V present, no display | Common-cathode display fitted | Display part number; pins 3/8 to +5 V |
-| Display shows 8 on every key | 7447 A–D inputs floating or LT/BI miswired | Pins 3, 4, 5 to +5 V; D0–D3 continuity |
+| Display shows 8 on every key | 7447 A–D inputs floating or ~LT/~BI miswired | Pins 3 and 5 to +5 V; pin 4 to KEY_ACT (U4 pin 6); D0–D3 continuity |
 | Wrong digit for every key | Encoder outputs not inverted | U2 between U1 and U3 |
 | Several digits per press | No debounce / trigger held low | C4, C6, 555 pin 2 |
 | Pulse much shorter than 110 ms | Wrong C5 | C5 = 1 µF |

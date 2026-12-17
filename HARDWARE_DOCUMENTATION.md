@@ -108,7 +108,7 @@ Each E input has a 10 kΩ pull-up to +5 V and a momentary switch to 0 V. Idle = 
 | 1 | B | D1 bus |
 | 2 | C | D2 bus |
 | 3 | ~LT | +5 V (lamp test off) |
-| 4 | ~BI | +5 V (blanking off) |
+| 4 | ~BI | KEY_ACT (U4 pin 6); display enabled while a key is held, blank at idle |
 | 5 | ~RBI | +5 V (ripple blanking off) |
 | 6 | D | D3 bus |
 | 7 | A | D0 bus |
@@ -145,11 +145,17 @@ Idle: ~S = 1111 → 1Y = 0. Any key: at least one input low → 1Y = 1.
 | Pin | Name | Connection |
 |---|---|---|
 | 1 | 1A | RC node (R10/C4) |
-| 2 | 1Y | KEY_DB to U2 pin 11 |
-| 3, 5, 9, 11, 13 | 2A–6A | 0 V (unused inputs defined) |
-| 4, 6, 8, 10, 12 | 2Y–6Y | not connected |
+| 2 | 1Y | to 2A (pin 3) |
+| 3 | 2A | from 1Y (pin 2) |
+| 4 | 2Y | KEY_DB to U2 pin 11 |
+| 5, 9, 11, 13 | 3A–6A | 0 V (unused inputs defined) |
+| 6, 8, 10, 12 | 3Y–6Y | not connected |
 | 7 | GND | 0 V |
 | 14 | VCC | +5 V |
+
+Gates 1 and 2 are cascaded to form a non-inverting Schmitt buffer: the RC node rises slowly on
+a key press, gate 1 switches at its positive threshold and gate 2 restores the polarity, so
+KEY_DB is high while the key is held. The second gate also squares up the slow RC edge.
 
 ### 2.6 U6 — NE555 timer (DIP-8), monostable
 
@@ -269,25 +275,31 @@ loads per clock.
 | 19 | ~P=Q | ~EQ12 | ~EQ34 |
 | 20 | VCC | +5 V | +5 V |
 
-Both outputs are open-collector; the 74LS00 input provides the pull-up through its own input
-structure. If a long cable is used, add a 4.7 kΩ pull-up from pin 19 to +5 V.
+Both outputs are open-collector. R39 and R40 (4.7 kΩ) pull ~EQ12 and ~EQ34 to +5 V; do not rely
+on the 74LS00 input current as the pull-up, or the match signal will be slow and noise-prone.
 
 ### 2.11 U15 — 74LS00, quad NAND (DIP-14)
 
 | Pin | Name | Connection |
 |---|---|---|
 | 1 | 1A | ~EQ12 |
-| 2 | 1B | ~EQ34 |
-| 3 | 1Y | MATCH |
-| 4 | 2A | MATCH |
-| 5 | 2B | MATCH |
-| 6 | 2Y | ~MATCH |
+| 2 | 1B | ~EQ12 |
+| 3 | 1Y | EQ12 (active-high pair 1 equality) |
+| 4 | 2A | ~EQ34 |
+| 5 | 2B | ~EQ34 |
+| 6 | 2Y | EQ34 (active-high pair 2 equality) |
 | 7 | GND | 0 V |
-| 8–13 | gates 3, 4 | unused: inputs to +5 V, outputs open |
+| 8 | 3Y | ~MATCH to U16 pin 9 |
+| 9 | 3A | EQ12 |
+| 10 | 3B | EQ34 |
+| 11 | 4Y | MATCH to U16 pin 4 |
+| 12 | 4A | ~MATCH |
+| 13 | 4B | ~MATCH |
 | 14 | VCC | +5 V |
 
-Gate 2 is wired as an inverter. The 74LS688 outputs are open-collector, so gates 1A/1B are
-the pull-up path; this is acceptable for a short, on-board connection.
+Gates 1 and 2 invert the active-low comparator outputs, gate 3 NANDs the two active-high
+equality signals to produce active-low ~MATCH, and gate 4 inverts it to MATCH. Do not NAND
+~EQ12 and ~EQ34 directly: that would indicate a match when only one pair agreed.
 
 ### 2.12 U16 — 74LS08, quad AND (DIP-14)
 
@@ -296,12 +308,12 @@ the pull-up path; this is acceptable for a short, on-board connection.
 | 1 | 1A | ONE_SHOT (U6 pin 3) |
 | 2 | 1B | ~DONE (U2 pin 12) |
 | 3 | 1Y | CLK_REG |
-| 4 | 2A | MATCH |
+| 4 | 2A | MATCH (U15 pin 11) |
 | 5 | 2B | DONE |
 | 6 | 2Y | MATCH_OK |
 | 7 | GND | 0 V |
 | 8 | 3Y | WRONG |
-| 9 | 3A | ~MATCH (U15 pin 6) |
+| 9 | 3A | ~MATCH (U15 pin 8) |
 | 10 | 3B | DONE |
 | 11–13 | gate 4 | unused: inputs to +5 V, output open |
 | 14 | VCC | +5 V |
@@ -411,7 +423,7 @@ change to the logic.
 
 | Node | Connection |
 |---|---|
-| RESET | S10 to +5 V; R23 10 kΩ to 0 V |
+| RESET | S10 to +5 V; R41 10 kΩ to 0 V |
 | Loads | U9–U12 pin 15, U7 pin 2 |
 
 RESET is active high. It clears the four registers and the digit counter. The comparators
@@ -425,7 +437,7 @@ password is set to valid digits, so the relay releases immediately.
 | Net | Source pin(s) | Destination pin(s) |
 |---|---|---|
 | +5V | 7805 OUT | all VCC pins, R1–R9, display pins 3/8, relay coil, LEDs, buzzer |
-| GND | 7805 GND | all GND pins, keypad commons, C1–C23, R23–R38 |
+| GND | 7805 GND | all GND pins, keypad commons, C1–C23, R23–R38, R41 |
 | KEY1 | S1 | U1 pin 11 |
 | KEY2 | S2 | U1 pin 12 |
 | KEY3 | S3 | U1 pin 13 |
@@ -443,8 +455,8 @@ password is set to valid digits, so the relay releases immediately.
 | D1 | U2 pin 4 | U3 pin 1, U9–U12 pin 13 |
 | D2 | U2 pin 6 | U3 pin 2, U9–U12 pin 12 |
 | D3 | U2 pin 8 | U3 pin 6, U9–U12 pin 11 |
-| KEY_ACT | U4 pin 6 | R10 |
-| KEY_DB | U5 pin 2 | U2 pin 11 |
+| KEY_ACT | U4 pin 6 | R10, U3 pin 4 (~BI) |
+| KEY_DB | U5 pin 4 | U2 pin 11 |
 | ~KEY_DB | U2 pin 10 | C6 |
 | ONE_SHOT | U6 pin 3 | U16 pin 1 |
 | CLK_REG | U16 pin 3 | U7 pin 1, U9–U12 pin 7 |
@@ -453,13 +465,15 @@ password is set to valid digits, so the relay releases immediately.
 | DONE | U7 pin 5 | U2 pin 13, U16 pin 5, U16 pin 10 |
 | ~DONE | U2 pin 12 | U16 pin 2 |
 | ~SEL0–3 | U8 pins 4–7 | U9–U12 pins 9, 10 (each pair) |
-| ~EQ12 | U13 pin 19 | U15 pin 1 |
-| ~EQ34 | U14 pin 19 | U15 pin 2 |
-| MATCH | U15 pin 3 | U15 pins 4, 5; U16 pin 4 |
-| ~MATCH | U15 pin 6 | U16 pin 9 |
+| ~EQ12 | U13 pin 19 | U15 pins 1, 2 |
+| ~EQ34 | U14 pin 19 | U15 pins 4, 5 |
+| EQ12 | U15 pin 3 | U15 pin 9 |
+| EQ34 | U15 pin 6 | U15 pin 10 |
+| ~MATCH | U15 pin 8 | U15 pins 12, 13; U16 pin 9 |
+| MATCH | U15 pin 11 | U16 pin 4 |
 | MATCH_OK | U16 pin 6 | U17 pins 1, 2 |
 | WRONG | U16 pin 8 | U17 pins 3, 4 |
-| RESET | S10, R23 | U7 pin 2, U9–U12 pin 15 |
+| RESET | S10, R41 | U7 pin 2, U9–U12 pin 15 |
 
 ---
 
@@ -471,9 +485,8 @@ The design ties every unused input to a defined level.
 | Device | Unused element | Treatment |
 |---|---|---|
 | U4 74LS20 | gate 2 | inputs to +5 V, output open |
-| U5 74LS14 | gates 4–6 | inputs to 0 V, outputs open |
+| U5 74LS14 | gates 3–6 | inputs to 0 V, outputs open |
 | U8 74LS139 | decoder 2 | ~E high; inputs low; outputs open |
-| U15 74LS00 | gates 3, 4 | inputs to +5 V, outputs open |
 | U16 74LS08 | gate 4 | inputs to +5 V, output open |
 | U7 74LS393 | counter 2 | MR and CP low; outputs open |
 | U17 ULN2003A | channels 5–7 | inputs low; outputs open |
@@ -490,8 +503,7 @@ The design ties every unused input to a defined level.
 4. Keep the keypad lines short or twisted with a ground return; the 10 kΩ pull-ups are
    relatively high impedance.
 5. Use sockets for all 17 ICs.
-6. Add a 4.7 kΩ pull-up on each 74LS688 output if the comparator is more than a few
-   centimetres from the 74LS00.
+6. Fit the 4.7 kΩ pull-ups R39/R40 on the 74LS688 outputs; the comparators are open-collector.
 7. Fuse the 9 V input at 0.5 A and fit the reverse-polarity diode before the switch.
 
 ---

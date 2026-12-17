@@ -46,9 +46,9 @@ Date: ____________________
 
 I would like to express my sincere gratitude to **Prof. (Dr.) Vikas Rathi**, my project supervisor, for his guidance throughout the design of this project. His suggestions on combinational and sequential logic design, and on the importance of verifying a circuit before presenting it, shaped both the architecture and the documentation presented here.
 
-I am thankful to the **Department of Electronics and Communication Engineering**, Graphic Era Deemed to be University, Dehradun, for providing the laboratory facilities and the component library that made this work possible, and to the faculty of **TEC-302: Digital Electronics** for the coursework on Boolean minimisation, encoders and decoders, comparators, flip-flops, registers, counters, and logic families that this project applies.
+I am thankful to the **Department of Electronics and Communication Engineering**, Graphic Era Deemed to be University, Dehradun, for access to the laboratory facilities and component library used in developing this design, and to the faculty of **TEC-302: Digital Electronics** for the coursework on Boolean minimisation, encoders and decoders, comparators, flip-flops, registers, counters, and logic families that this project applies.
 
-I also thank my classmates and laboratory partners for their help during breadboard prototyping and for many useful discussions on TTL interfacing and power-supply design.
+I also thank my classmates and laboratory partners for many useful discussions on TTL interfacing and power-supply design.
 
 Finally, I thank my family for their constant support and encouragement.
 

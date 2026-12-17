@@ -210,6 +210,11 @@ def input_chain():
     arrow(ax, (5.15, y + 0.12), (6.15, y + 0.12), label="~S0–~S3")
     arrow(ax, (7.75, y + 0.12), (8.75, y + 0.12), label="A–D")
 
+    arrow(ax, (9.55, 2.35), (9.55, y - 0.62), style="-|>", ls=(0, (3, 2)),
+          color="#5b6b7f", lw=0.9)
+    ax.text(9.55, 2.2, "KEY_ACT → ~BI\n(blank at idle)", ha="center", va="top",
+            fontsize=6.8, color="#5b6b7f")
+
     ax.text(4.35, 1.95, "~S3 ~S2 ~S1 ~S0", ha="center", fontsize=7.5, color="#33475b")
     ax.text(6.95, 1.95, "D3  D2  D1  D0", ha="center", fontsize=7.5, color="#33475b")
     arrow(ax, (4.35, 1.75), (4.35, 1.3), style="-", lw=0.8, color="#7b8794")

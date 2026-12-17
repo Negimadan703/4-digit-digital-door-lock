@@ -34,6 +34,8 @@ R13-R19,7,330 ohm 0.25 W,Axial,Segment current limiting,,,Approx. 8 mA per segme
 R20-R21,2,330 ohm 0.25 W,Axial,Status LED current limiting,,,Approx. 9 mA per LED
 R22,1,1 kohm 0.25 W,Axial,Power LED current limiting,,,Approx. 3 mA
 R23-R38,16,10 kohm 0.25 W,Axial,Password pull-down resistors,,,One per DIP-switch bit
+R39-R40,2,4.7 kohm 0.25 W,Axial,74LS688 output pull-up resistors,,,Open-collector comparator outputs
+R41,1,10 kohm 0.25 W,Axial,Reset pull-down resistor,,,Holds RESET low when the button is released
 C1,1,100 uF 25 V,Radial,Input bulk capacitor,,,Electrolytic
 C2,1,100 nF 50 V,Ceramic,Regulator output bypass,,,Place close to the 7805 output
 C3,1,10 uF 16 V,Radial,Regulator output bulk capacitor,,,Electrolytic
@@ -49,4 +51,4 @@ PCB1,1,Perfboard 10 x 15 cm,-,Prototyping board,,,Or a fabricated PCB (design pe
 HW1,1,Hook-up wire kit,-,"22 AWG solid core, assorted colours",,,"Red for +5 V, black for GND"
 HW2,4,Standoff M3 x 10 mm,-,Board mounting,,,With screws and nuts
 EN1,1,Enclosure,-,"ABS box, approx. 150 x 100 x 50 mm",,,"Cut-outs for display, keypad and cable gland"
-TOTAL,130,,,,,TBD,
+TOTAL,133,,,,,TBD,

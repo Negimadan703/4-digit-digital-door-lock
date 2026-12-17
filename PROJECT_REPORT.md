@@ -10,8 +10,8 @@ Graphic Era Deemed to be University, Dehradun.
 **Supervisor:** Prof. (Dr.) Vikas Rathi
 **Session:** 2025–26
 
-> This Markdown file is the source text of `PROJECT_REPORT.pdf`. Figures are in `images/`;
-> the editable diagram sources are in `docs/diagrams/`.
+> This Markdown file is the source text of `PROJECT_REPORT.pdf`. Figure previews are in
+> `images/`; the editable SVG sources are in `docs/diagrams/`.
 
 ---
 
@@ -63,9 +63,9 @@ Date: ____________________
 
 I would like to express my sincere gratitude to **Prof. (Dr.) Vikas Rathi**, my project supervisor, for his guidance throughout the design of this project. His suggestions on combinational and sequential logic design, and on the importance of verifying a circuit before presenting it, shaped both the architecture and the documentation presented here.
 
-I am thankful to the **Department of Electronics and Communication Engineering**, Graphic Era Deemed to be University, Dehradun, for providing the laboratory facilities and the component library that made this work possible, and to the faculty of **TEC-302: Digital Electronics** for the coursework on Boolean minimisation, encoders and decoders, comparators, flip-flops, registers, counters, and logic families that this project applies.
+I am thankful to the **Department of Electronics and Communication Engineering**, Graphic Era Deemed to be University, Dehradun, for access to the laboratory facilities and component library used in developing this design, and to the faculty of **TEC-302: Digital Electronics** for the coursework on Boolean minimisation, encoders and decoders, comparators, flip-flops, registers, counters, and logic families that this project applies.
 
-I also thank my classmates and laboratory partners for their help during breadboard prototyping and for many useful discussions on TTL interfacing and power-supply design.
+I also thank my classmates and laboratory partners for many useful discussions on TTL interfacing and power-supply design.
 
 Finally, I thank my family for their constant support and encouragement.
 
@@ -215,7 +215,7 @@ Extending the idea to four digits requires a memory element per digit and a way 
 
 The 74147 is a 10-line-to-4-line priority encoder. It accepts nine active-low inputs (1–9) and produces the 9’s complement of the highest-priority input in BCD, also active-low. Because the outputs are active-low, an active-high decoder such as the 7447 cannot be connected directly; a 74LS04 inverter array is required. This polarity detail is the most common wiring error in student implementations of the 74147–7447 pair and is treated explicitly in Section 8.4.
 
-The 7447 is a BCD-to-seven-segment decoder/driver with active-low, open-collector outputs, intended for common-anode displays. Its lamp-test (~LT), blanking (~BI) and ripple-blanking (~RBI) inputs must be tied high for normal display. The 7448 is the common-cathode counterpart; the two devices are not interchangeable.
+The 7447 is a BCD-to-seven-segment decoder/driver with active-low, open-collector outputs, intended for common-anode displays. Its lamp-test (~LT) and ripple-blanking (~RBI) inputs must be tied high for normal display, and its blanking input (~BI) must be high to enable the display; in this design ~BI is driven by KEY_ACT so that the panel is blank at idle. The 7448 is the common-cathode counterpart; the two devices are not interchangeable.
 
 ## 4.3 Registers, counters and comparators
 
@@ -227,7 +227,7 @@ The 74LS688 is an 8-bit identity comparator with active-low “P = R” output a
 
 ## 4.4 Timing and debounce
 
-Mechanical switches bounce for 1–10 ms. A counter or register clocked directly from a key will register several transitions per press. The standard remedies are an RC low-pass filter followed by a Schmitt trigger, or a monostable that produces one fixed-width pulse per press. This design uses both: an RC network with a 74LS14 Schmitt inverter cleans the edge, and a 555 monostable produces a single 110 ms pulse. The rising edge of that pulse loads the selected register; its falling edge advances the digit counter. Using opposite edges of one gated clock guarantees that the load happens before the counter moves to the next register.
+Mechanical switches bounce for 1–10 ms. A counter or register clocked directly from a key will register several transitions per press. The standard remedies are an RC low-pass filter followed by a Schmitt trigger, or a monostable that produces one fixed-width pulse per press. This design uses both: a pair of 74LS14 Schmitt inverters cleans the edge, and a 555 monostable produces a single 110 ms pulse. The rising edge of that pulse loads the selected register; its falling edge advances the digit counter. Using opposite edges of one gated clock guarantees that the load happens before the counter moves to the next register.
 
 ## 4.5 Logic family and interfacing
 
@@ -296,14 +296,16 @@ The lock is organised into five subsystems with a single shared 4-bit BCD bus an
 | KEY1–KEY9 | 9 | Keypad | 74147 E1–E9 | Active-low key lines |
 | ~S0–~S3 | 4 | 74147 | 74LS04, 74LS20 | Active-low encoded digit |
 | D0–D3 | 4 | 74LS04 | 7447, 74LS173 | Active-high BCD bus |
-| KEY_ACT | 1 | 74LS20 | 74LS14 | High while any key is pressed |
+| KEY_ACT | 1 | 74LS20 | 74LS14, 7447 ~BI | High while any key is pressed; enables the display |
 | KEY_DB | 1 | 74LS14 | 74LS04 (inverter) | Debounced key-active |
 | ONE_SHOT | 1 | 555 | 74LS08 | 110 ms high pulse per press |
 | CLK_REG | 1 | 74LS08 | 74LS393 CP, 74LS173 CP | Rising edge loads, falling edge counts |
 | CNT_Q0, CNT_Q1 | 2 | 74LS393 | 74LS139 | Digit position 0–3 |
-| DONE | 1 | 74LS393 Q2 | 74LS08, 74LS00 | High after the fourth digit |
+| DONE | 1 | 74LS393 Q2 | 74LS08, 74LS04 | High after the fourth digit |
 | ~SEL0–~SEL3 | 4 | 74LS139 | 74LS173 E1/E2 | Select the register to load |
 | ~EQ12, ~EQ34 | 2 | 74LS688 | 74LS00 | Active-low equality of digit pairs |
+| EQ12, EQ34 | 2 | 74LS00 | 74LS00 | Active-high equality of digit pairs |
+| ~MATCH | 1 | 74LS00 | 74LS08 | Active-low match |
 | MATCH | 1 | 74LS00 | 74LS08 | High when all 16 bits match |
 | MATCH_OK | 1 | 74LS08 | ULN2003A IN1, IN2 | Unlock command |
 | WRONG | 1 | 74LS08 | ULN2003A IN3, IN4 | Wrong-code alarm |
@@ -390,7 +392,7 @@ The table makes the polarity problem explicit: the encoder emits the *complement
 
 ## 8.3 Encoding and display chain
 
-![Figure 8.2 — Input, encoding and display chain with pin-level signal names.](images/fig_input_chain.png)
+![Figure 8.2 - Input, encoding and display chain with pin-level signal names. KEY_ACT drives the 7447 ~BI input so the display is blank at idle.](images/fig_input_chain.png)
 
 Connections:
 
@@ -421,15 +423,15 @@ The 7447 outputs are open-collector and active-low. Each segment output drives t
 | ~g | 14 | R19 330 Ω | 10 (g) |
 | — | — | — | 3, 8 (common anode) to +5 V |
 
-~LT (pin 3), ~BI (pin 4) and ~RBI (pin 5) of the 7447 are tied to +5 V so that the display is always enabled and no blanking occurs.
+~LT (pin 3) and ~RBI (pin 5) are tied to +5 V. ~BI (pin 4) is driven by KEY_ACT, so the display is blank while no key is pressed and enabled while a digit is being entered. Without this connection the display would show “0” at idle, because the encoder outputs 1111 and the inverter therefore presents 0000 to the decoder.
 
 ## 8.5 Key detection, debounce and load pulse
 
 ![Figure 8.3 — Timing and control chain. One clean pulse is produced per key press; the register loads on its rising edge and the counter advances on its falling edge.](images/fig_control_chain.png)
 
 1. **Detection.** A 74LS20 four-input NAND gate monitors ~S0–~S3. When no key is pressed all four are high and the output is low; when any key is pressed at least one input is low and the output goes high. The output is KEY_ACT.
-2. **Debounce.** R10 (10 kΩ) and C4 (100 nF) form a low-pass filter with a time constant of 1 ms, and a 74LS14 Schmitt inverter converts the filtered signal into a clean KEY_DB.
-3. **Edge trigger.** KEY_DB is inverted by a second 74LS04 gate to ~KEY_DB, which is differentiated by C6 (10 nF) and R12 (100 kΩ) into the 555 trigger input. Only the falling edge at the start of a press can pull TRIG below VCC/3.
+2. **Debounce.** R10 (10 kΩ) and C4 (100 nF) form a low-pass filter with a time constant of 1 ms, and two cascaded 74LS14 Schmitt inverters convert the filtered signal into a clean, non-inverting KEY_DB.
+3. **Edge trigger.** KEY_DB is inverted by a 74LS04 gate (pins 11→10) to ~KEY_DB, which is differentiated by C6 (10 nF) and R12 (100 kΩ) into the 555 trigger input. Only the falling edge at the start of a press can pull TRIG below VCC/3.
 4. **One-shot.** The 555 is wired as a monostable with R11 = 100 kΩ and C5 = 1 µF, giving T = 1.1 RC ≈ 110 ms. Its output is HIGH for the duration of the pulse.
 5. **Clock.** The 555 output is gated with ~DONE in a 74LS08 gate to produce CLK_REG = ONE_SHOT · ~DONE. The **rising** edge at the start of the pulse loads the selected 74LS173; the **falling** edge at the end of the pulse advances the 74LS393. Because both actions are driven by opposite edges of the same signal, the register is always loaded before the counter moves on, and the encoder output has settled for roughly 0.4 ms (the debounce delay) before the load edge arrives.
 
@@ -473,17 +475,21 @@ The password is set on four 4-way DIP switches. Each switch connects its bit to 
 | IC13 (digits 1–2) | REG1 Q0–Q3, REG2 Q0–Q3 | Password digit 1, digit 2 | ~EQ12 (pin 19) |
 | IC14 (digits 3–4) | REG3 Q0–Q3, REG4 Q0–Q3 | Password digit 3, digit 4 | ~EQ34 (pin 19) |
 
-Both comparators have ~G (pin 1) tied to ground. The outputs are active-low: a low level means the two 8-bit words are equal.
+Both comparators have ~G (pin 1) tied to ground. The outputs are open-collector and active-low: a low level means the two 8-bit words are equal. R39 and R40 (4.7 kΩ) pull ~EQ12 and ~EQ34 to +5 V, so the 74LS00 sees a defined high level instead of relying on its own input current as the pull-up.
 
 ## 8.9 Match logic and output driver
 
 | Gate | Inputs | Output | Function |
 |---|---|---|---|
-| 74LS00 gate 1 | ~EQ12, ~EQ34 | MATCH | High when both pairs are equal |
-| 74LS00 gate 2 | MATCH, MATCH | ~MATCH | Inverted match |
+| 74LS00 gate 1 | ~EQ12, ~EQ12 | EQ12 | Pair 1 equal (active high) |
+| 74LS00 gate 2 | ~EQ34, ~EQ34 | EQ34 | Pair 2 equal (active high) |
+| 74LS00 gate 3 | EQ12, EQ34 | ~MATCH | Low only when both pairs are equal |
+| 74LS00 gate 4 | ~MATCH, ~MATCH | MATCH | Inverted match |
 | 74LS08 gate 1 | ONE_SHOT, ~DONE | CLK_REG | Load/count clock; held low after four digits |
 | 74LS08 gate 2 | MATCH, DONE | MATCH_OK | Unlock command |
 | 74LS08 gate 3 | ~MATCH, DONE | WRONG | Alarm command |
+
+The two active-low equality signals cannot be NANDed directly: NAND(~EQ12, ~EQ34) is high when only one pair agrees, which would unlock the door on a partly correct code. Gates 1 and 2 therefore invert each comparator output to active-high EQ12 and EQ34, gate 3 NANDs them to produce active-low ~MATCH, and gate 4 restores the active-high MATCH used by the 74LS08.
 
 The ULN2003A converts these logic levels into load currents:
 
@@ -500,7 +506,7 @@ The relay contact is wired in series with the supply of an electric strike. With
 
 ## 8.10 Reset
 
-A momentary push button connects the RESET line to +5 V; R23 (10 kΩ) holds it low when released. RESET drives the master-reset inputs of the four 74LS173 registers (pin 15) and the 74LS393 counter (pin 2), clearing the stored code and returning the register-select logic to REG1.
+A momentary push button connects the RESET line to +5 V; R41 (10 kΩ) holds it low when released. RESET drives the master-reset inputs of the four 74LS173 registers (pin 15) and the 74LS393 counter (pin 2), clearing the stored code and returning the register-select logic to REG1.
 
 ## 8.11 Pin configuration summary
 
@@ -508,15 +514,15 @@ A momentary push button connects the RESET line to +5 V; R23 (10 kΩ) holds it l
 |---|---|---|---|
 | 74147 | 16 VCC, 8 GND | E1–E9: 11,12,13,1,2,3,4,5,10 | ~S0–~S3: 9,7,6,14 |
 | 74LS04 | 14 VCC, 7 GND | 1,3,5,9,11,13 | 2,4,6,8,10,12 |
-| 7447 | 16 VCC, 8 GND | A,B,C,D: 7,1,2,6 | ~a–~g: 13,12,11,10,9,15,14 |
+| 7447 | 16 VCC, 8 GND | A,B,C,D: 7,1,2,6; ~BI: 4 | ~a–~g: 13,12,11,10,9,15,14 |
 | 74LS20 | 14 VCC, 7 GND | 1,2,4,5 | 6 |
-| 74LS14 | 14 VCC, 7 GND | 1 (others tied low) | 2 |
+| 74LS14 | 14 VCC, 7 GND | 1,3 | 2,4 |
 | NE555 | 8 VCC, 1 GND | 2,4,5,6,7 | 3 |
 | 74LS393 | 14 VCC, 7 GND | 1,2 | 3,4,5 |
 | 74LS139 | 16 VCC, 8 GND | 1,2,3 | 4,5,6,7 |
 | 74LS173 | 16 VCC, 8 GND | 9,10,7,15,14,13,12,11 | 3,4,5,6 |
 | 74LS688 | 20 VCC, 10 GND | 1,2–9,11–18 | 19 |
-| 74LS00 | 14 VCC, 7 GND | 1,2,4,5 | 3,6 |
+| 74LS00 | 14 VCC, 7 GND | 1,2,4,5,9,10,12,13 | 3,6,8,11 |
 | 74LS08 | 14 VCC, 7 GND | 1,2,4,5,9,10 | 3,6,8 |
 | ULN2003A | — | 1,2,3,4 | 16,15,14,13 |
 
@@ -579,11 +585,11 @@ At 0.31 A the 7805 dissipates approximately 1.0 W and requires a heatsink. A 9 V
 
 ## 10.1 Entering a digit
 
-When a key is pressed, the corresponding encoder input is pulled to 0 V. The 74147 outputs the active-low code of the highest-numbered key pressed; the 74LS04 inverts it to a valid BCD value. The 7447 decodes the BCD value and sinks the appropriate segment cathodes, so the digit appears on the display within a few hundred nanoseconds of the key closure.
+When a key is pressed, the corresponding encoder input is pulled to 0 V. The 74147 outputs the active-low code of the highest-numbered key pressed; the 74LS04 inverts it to a valid BCD value. The 7447 decodes the BCD value and sinks the appropriate segment cathodes, so the digit appears on the display within a few hundred nanoseconds of the key closure and remains visible while the key is held. KEY_ACT enables the display through ~BI; when the key is released the display blanks again, so the code is not left readable on the panel.
 
 ## 10.2 Generating one clock per press
 
-The same key closure pulls at least one ~S output low, so the 74LS20 output goes high. After the RC filter and the Schmitt trigger, KEY_DB rises cleanly. The differentiated falling edge at the 555 trigger starts a 110 ms pulse. The gated clock rises immediately at the start of that pulse and loads the selected register; at the end of the pulse the clock falls and advances the counter.
+The same key closure pulls at least one ~S output low, so the 74LS20 output goes high. After the RC filter and the Schmitt buffer, KEY_DB rises cleanly. The differentiated falling edge at the 555 trigger starts a 110 ms pulse. The gated clock rises immediately at the start of that pulse and loads the selected register; at the end of the pulse the clock falls and advances the counter.
 
 Contact bounce cannot duplicate a digit: the trigger is taken from the *edge*, and the 555 ignores further triggers for the whole 110 ms period. Releasing the key produces only a positive-going spike at the trigger, which is clamped by the timer’s internal diode and does not start a pulse.
 
@@ -593,7 +599,7 @@ The counter holds the position of the next digit. Before the first press it is 0
 
 ## 10.4 Comparing and acting
 
-The two 74LS688 comparators continuously compare the stored code with the DIP-switch password. When all four digits are present and equal, both ~EQ outputs are low, MATCH is high, and MATCH_OK is high. The ULN2003A energises the relay and lights the green LED. If any bit differs, ~EQ12 or ~EQ34 stays high, MATCH stays low, and WRONG goes high at DONE, sounding the buzzer and lighting the red LED.
+The two 74LS688 comparators continuously compare the stored code with the DIP-switch password. When all four digits are present and equal, both ~EQ outputs are low; the 74LS00 turns them into active-high EQ12 and EQ34, produces ~MATCH, and inverts it to MATCH. With DONE also high, MATCH_OK is high. The ULN2003A energises the relay and lights the green LED. If any bit differs, ~EQ12 or ~EQ34 stays high, MATCH stays low, and WRONG goes high at DONE, sounding the buzzer and lighting the red LED.
 
 ## 10.5 Timing summary
 
@@ -667,7 +673,7 @@ No result has been inferred or simulated in place of a measurement.
 1. **No zero digit.** The 74147 has inputs 1–9 only, so the keypad offers nine digits and the code space is 9^4 = 6561 rather than 10^4.
 2. **Fixed four-digit length.** The counter and register file are hard-wired for four digits; a different length needs additional registers and a different decoder.
 3. **Hard-wired password.** The password is set on DIP switches inside the enclosure. It can be changed, but only physically.
-4. **Display shows the entry.** A person standing nearby can read the digit being entered; there is no blanking or masking.
+4. **Display shows the entry.** The digit is visible while the key is held; there is no masking of the four-digit sequence from an observer.
 5. **No attempt limit.** A wrong code sounds the buzzer but does not lock the keypad after repeated attempts. This is listed as future scope.
 6. **No audit trail.** The lock cannot record who entered or when.
 7. **TTL power consumption.** The 74LS family draws about 0.3 A at 5 V, which is high for battery operation.
@@ -701,7 +707,7 @@ The design demonstrates the complete combinational-to-sequential design path cov
 3. R. L. Tocci, N. S. Widmer and G. L. Moss, *Digital Systems: Principles and Applications*, 10th ed. Pearson, 2007.
 4. Texas Instruments, *SN74147 10-Line to 4-Line Priority Encoders* datasheet. https://www.ti.com/product/SN74147
 5. Texas Instruments, *SN7447A BCD-to-Seven-Segment Decoders/Drivers* datasheet. https://www.ti.com/product/SN7447A
-6. Texas Instruments, *SN74LS21 Dual 4-Input Positive-AND Gates* datasheet. https://www.ti.com/lit/ds/symlink/sn74ls21.pdf
+6. Texas Instruments, *SN74LS04 Hex Inverters* datasheet. https://www.ti.com/product/SN74LS04
 7. Texas Instruments, *SN74LS173 4-Bit D-Type Registers with 3-State Outputs* datasheet. https://www.ti.com/product/SN74LS173
 8. Texas Instruments, *SN74LS688 8-Bit Magnitude/Identity Comparators* datasheet. https://www.ti.com/product/SN74LS688
 9. Texas Instruments, *SN74LS393 Dual 4-Bit Binary Counters* datasheet. https://www.ti.com/product/SN74LS393
@@ -709,8 +715,12 @@ The design demonstrates the complete combinational-to-sequential design path cov
 11. Texas Instruments, *NE555 Precision Timers* datasheet. https://www.ti.com/product/NE555
 12. Texas Instruments, *ULN2003A Darlington Transistor Arrays* datasheet. https://www.ti.com/product/ULN2003A
 13. Texas Instruments, *LM7805 3-Terminal Positive Voltage Regulators* datasheet. https://www.ti.com/product/LM7805
-14. All About Circuits, “Simple Combination Lock,” *Digital Integrated Circuits*, Chapter 7. https://www.allaboutcircuits.com/textbook/experiments/chpt-7/simple-combination-lock/
-15. KiCad EDA, *KiCad 9 Documentation*. https://docs.kicad.org/
+14. Texas Instruments, *SN74LS00 Quad 2-Input Positive-NAND Gates* datasheet. https://www.ti.com/product/SN74LS00
+15. Texas Instruments, *SN74LS08 Quad 2-Input Positive-AND Gates* datasheet. https://www.ti.com/product/SN74LS08
+16. Texas Instruments, *SN74LS14 Hex Schmitt-Trigger Inverters* datasheet. https://www.ti.com/product/SN74LS14
+17. Texas Instruments, *SN74LS20 Dual 4-Input Positive-NAND Gates* datasheet. https://www.ti.com/product/SN74LS20
+18. All About Circuits, “Simple Combination Lock,” *Digital Integrated Circuits*, Chapter 7. https://www.allaboutcircuits.com/textbook/experiments/chpt-7/simple-combination-lock/
+19. KiCad EDA, *KiCad 9 Documentation*. https://docs.kicad.org/
 
 # Appendix A — Net and Connector Reference
 
@@ -721,12 +731,14 @@ The design demonstrates the complete combinational-to-sequential design path cov
 | KEY1–KEY9 | Raw key lines | Keypad to 74147 |
 | ~S0–~S3 | Encoder outputs (active low) | 74147 to 74LS04 and 74LS20 |
 | D0–D3 | BCD bus (active high) | 74LS04 to 7447 and 74LS173 |
-| KEY_ACT | Any-key flag | 74LS20 to R10/C4 |
+| KEY_ACT | Any-key flag | 74LS20 to R10/C4 and 7447 ~BI |
 | KEY_DB | Debounced key flag | 74LS14 to 74LS04 |
 | CLK_REG | Load/count clock (rise = load, fall = count) | 74LS08 to 74LS393 and 74LS173 |
 | DONE | Four digits stored | 74LS393 Q2 to 74LS08 and 74LS00 |
 | ~SEL0–~SEL3 | Register select | 74LS139 to 74LS173 |
 | ~EQ12, ~EQ34 | Pair equality (active low) | 74LS688 to 74LS00 |
+| EQ12, EQ34 | Pair equality (active high) | 74LS00 gates 1–2 to gate 3 |
+| ~MATCH | Match complement (active low) | 74LS00 to 74LS08 |
 | MATCH | All digits equal | 74LS00 to 74LS08 |
 | MATCH_OK | Unlock command | 74LS08 to ULN2003A |
 | WRONG | Alarm command | 74LS08 to ULN2003A |
